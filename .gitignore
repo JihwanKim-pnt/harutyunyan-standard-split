@@ -1,0 +1,5 @@
+# keep split artifacts in repo (standard definition) — do not ignore data/*.parquet here
+__pycache__/
+*.pyc
+.venv/
+outputs/

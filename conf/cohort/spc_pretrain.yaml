@@ -1,0 +1,27 @@
+# SPC Pretrain — 사전학습용 (입원당 1stay 필터 없음, 누수 차단 via subject split)
+# harutyunyan_ihm에서 per-admission 필터만 제거한 변형.
+# - 사전학습 시에는 입원당 1stay만 필터 안 함 (HADM 내 다중 ICU stays 개별 허용)
+# - 단 subject 누수는 subject-disjoint split (multi→train, val/test 단일, LOS48)으로 차단
+# LOS48, no_transfers, age는 harutyunyan_ihm과 동일 유지.
+name: spc_pretrain
+description: SPC 사전학습 코호트 (LOS≥48, per-admission 필터 없음, subject 누수 split 차단)
+
+# ---- 코호트-수준 (stay 단위) ----
+single_stay_per_admission: false     # 사전학습: HADM당 다중 ICU 허용 (harutyunyan_ihm과 차이)
+single_stay_per_subject: false       # subject 다중 허용 (split에서 multi→train으로 처리)
+min_age: 18
+age_missing_to: 90
+age_source: none
+age_file: ""
+age_col: anchor_age
+min_los_hours: 48                    # LOS≥48 유지 (val/test와 동일)
+no_transfers: true                   # 전실 없음 (transfers_file 지정 시)
+transfers_file: ""
+exclude_first24_event: false
+
+# ---- 샘플-수준 (pretrain은 무라벨 whole-stay, P16 status) ----
+warm_up_hours: 0
+sample_until_death: false
+require_first_measurement: false
+gap_event_exclude: false
+obs_exclude: false

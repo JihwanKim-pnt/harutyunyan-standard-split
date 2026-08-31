@@ -1,0 +1,35 @@
+# Harutyunyan 원 논문 — in-hospital mortality(IHM) 태스크 코호트
+# 기준: 논문 본문(Sci Data 2019, PMID 31209213) + create_in_hospital_mortality.py
+#   - 전역 코호트(extract_subjects.py, 모든 태스크 공통):
+#       1. remove_icustays_with_transfers — ICU 전이 없음 (FIRST_CAREUNIT==LAST_CAREUNIT)
+#       2. filter_admissions_on_nb_icustays(1,1) — HADM당 ICU 입실 정확히 1건
+#       3. filter_icustays_on_age(18, inf) — AGE≥18 (AGE<0 → 90 보존)
+#   - IHM 태스크 추가 조건(create_in_hospital_mortality.py):
+#       - LOS ≥ 48h  (if los < n_hours(48) - eps: continue)
+#       - 첫 48h에 관측이 있어야 함 (no events in ICU → skip)
+#   - subject당 단일 ICU 입실 조건 없음 (모든 ICU stay 사용)
+# 논문 수치: 최종 21,139 stays / 사망률 13.23% (MIMIC-III 기준)
+name: harutyunyan_ihm
+description: Harutyunyan 원 논문 in-hospital mortality 코호트 (LOS≥48h, 전역 필터)
+
+# ---- 코호트-수준 (stay 단위) ----
+single_stay_per_admission: true      # filter_admissions_on_nb_icustays(1,1) — HADM당 1 ICU 입실
+single_stay_per_subject: false       # IHM은 모든 ICU stay 사용 (subject 기준 아님)
+min_age: 18                          # filter_icustays_on_age(18, inf)
+age_missing_to: 90                   # AGE<0 → 90 (DOB 결측 보존)
+age_source: none                     # none | patients — patients_file 지정 시 활성화
+age_file: ""                         # e.g. /home/moon/mimic/data/mimiciv_full/3.1/hosp/patients.csv.gz
+age_col: anchor_age                  # age_file의 나이 컬럼
+min_los_hours: 48                    # IHM: LOS ≥ 48h (create_in_hospital_mortality.py)
+no_transfers: true                   # remove_icustays_with_transfers (transfers_file 필요)
+transfers_file: /home/moon/mimic/data/mimiciv_full/3.1/icu/icustays.csv.gz
+exclude_first24_event: false         # 원 논문에 해당 필터 없음
+
+# ---- 샘플-수준 ----
+# IHM은 정적 태스크(첫 48h 집계)라 샘플-수준 규칙(warm-up/사망 전/첫 측정) 미적용.
+# '첫 48h 관측 존재'는 feature 집계 단계에서 처리 (채널 전부 결측 stay 제외).
+warm_up_hours: 0
+sample_until_death: false
+require_first_measurement: false     # 정적 태스크 → 여기서는 미사용
+gap_event_exclude: false
+obs_exclude: false

@@ -1,0 +1,11 @@
+# 하루뚜난 표준 분할 — 70/15/15 단일 (우리가 쓰는 유일한 분할)
+# cohort: harutyunyan_ihm (LOS48, 입원당 1, 전실 없음)
+# 분할: 순수 subject-disjoint (seed 0으로 재현)
+seed: 0
+train_ratio: 0.70
+val_ratio: 0.15
+test_ratio: 0.15
+subject_split: data/subject_split_harutyun_ihm_seed0.json
+stay_fold: data/stay_fold_harutyun_ihm.parquet
+note: "순수 subject-disjoint: 각 subject는 정확히 하나의 fold에만 (seed 0, md5: 1edbef..)"
+# 재현: scripts/build_subject_split_disjoint.py --seed 0 --train 0.70 --val 0.15 --test 0.15
